@@ -86,7 +86,8 @@ def reserve(conn, data, task):
         rescan_slots.c.begin_at<data.finish_at, rescan_slots.c.finish_at>data.begin_at).limit(1).with_for_update()
     need(conn.execute(clashes).scalar() is None, '扫描台已被预约，请选其他时隙')
     return insert(conn, rescan_slots, **data.model_dump(), check_ref=check['code'], pages=pages,
-                  estimate=model['expected_count'], state='已预约')
+                  estimate=model['expected_count'], state='已预约',
+                  evidence={'input': task['input'], 'result': model})
 
 
 def receive_pages(conn, user, data):
